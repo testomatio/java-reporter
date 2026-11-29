@@ -24,6 +24,7 @@ Run tests with JUnit, TestNG, Cucumber, Karate and automatically publish results
 | TestNG    | 7.x              | 11+ |
 | Cucumber  | 7.x              | 11+ |
 | Karate    | 1.x              | 17+ |
+| Karate 2  | 2.x              | 21+ |
 
 ---
 
@@ -69,6 +70,16 @@ Add the Testomat reporter dependency that matches your test framework. Detailed 
 <dependency>
     <groupId>io.testomat</groupId>
     <artifactId>java-reporter-karate</artifactId>
+    <version><LATEST_STABLE_VERSION></version>
+</dependency>
+```
+
+### Karate 2
+
+```xml
+<dependency>
+    <groupId>io.testomat</groupId>
+    <artifactId>java-reporter-karate2</artifactId>
     <version><LATEST_STABLE_VERSION></version>
 </dependency>
 ```
@@ -152,6 +163,14 @@ Register the hook factory:
 
 ```java
 .hookFactory(KarateHookFactory.create())
+```
+
+### Karate 2
+
+Register the listener factory:
+
+```java
+.listenerFactory(KarateHookFactory.create())
 ```
 
 ---
@@ -726,6 +745,9 @@ To enable named placeholders add to `pom.xml`:
     * def step = stepMarker.mark
 ```
 After this step() can be used as a regular Karate function.
+
+> **Karate 2:** use the `io.testomat.karate2.marker.StepMarker` class instead.
+
 #### Usage without a title
 ```gherkin
     * step()
@@ -1085,6 +1107,21 @@ with the fully qualified name of your implementation:
             MyHook::new,
             AnotherHook::new,
             CustomHook::new))
+      .outputCucumberJson(true)
+      .outputJunitXml(true)
+      .parallel(4);
+```
+
+### Karate 2
+
+Karate 2 uses the event-based `RunListener` API instead of `RuntimeHook`.
+
+1. Create your custom listener that implements `io.karatelabs.core.RunListener`
+2. Register it (and the Testomat listener) via `listenerFactory`
+
+```java
+   Runner.path("classpath:karateTests")
+      .listenerFactory(KarateHookFactory.create(MyListener::new))
       .outputCucumberJson(true)
       .outputJunitXml(true)
       .parallel(4);
