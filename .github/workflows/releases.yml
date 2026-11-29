@@ -28,7 +28,7 @@ jobs:
       - name: Validate project structure
         run: |
           set -e
-          REQUIRED_DIRS=("java-reporter-core" "java-reporter-junit" "java-reporter-testng" "java-reporter-cucumber" "java-reporter-karate" "testomat-allure-adapter")
+          REQUIRED_DIRS=("java-reporter-core" "java-reporter-junit" "java-reporter-testng" "java-reporter-cucumber" "java-reporter-karate" "java-reporter-karate2" "testomat-allure-adapter")
           for dir in "${REQUIRED_DIRS[@]}"; do
             if [[ ! -d "$dir" ]] || [[ ! -f "$dir/pom.xml" ]]; then
               echo "❌ Missing: $dir"
@@ -52,10 +52,10 @@ jobs:
           fi
           echo "✅ Secrets OK"
 
-      - name: Set up JDK 17
+      - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
-          java-version: '17'
+          java-version: '21'
           distribution: 'temurin'
 
       # Maven 3.10 (shipped in ubuntu-latest since Oct 2026) is incompatible with
@@ -124,7 +124,7 @@ jobs:
           echo "🔄 Setting version $VERSION in all modules individually..."
           
           # List of all modules (each has its own pom.xml)
-          MODULES=("java-reporter-core" "java-reporter-junit" "java-reporter-testng" "java-reporter-cucumber" "java-reporter-karate" "testomat-allure-adapter")
+          MODULES=("java-reporter-core" "java-reporter-junit" "java-reporter-testng" "java-reporter-cucumber" "java-reporter-karate" "java-reporter-karate2" "testomat-allure-adapter")
           
           for module in "${MODULES[@]}"; do
             if [[ -d "$module" && -f "$module/pom.xml" ]]; then
@@ -153,7 +153,7 @@ jobs:
           echo "🔄 Updating internal dependencies to version $VERSION..."
           
           # Only modules that have internal dependencies (excluding Core)
-          MODULES_WITH_DEPS=("java-reporter-junit" "java-reporter-testng" "java-reporter-cucumber" "java-reporter-karate" "testomat-allure-adapter")
+          MODULES_WITH_DEPS=("java-reporter-junit" "java-reporter-testng" "java-reporter-cucumber" "java-reporter-karate" "java-reporter-karate2" "testomat-allure-adapter")
           
           for module in "${MODULES_WITH_DEPS[@]}"; do
             if [[ -d "$module" && -f "$module/pom.xml" ]]; then
@@ -186,7 +186,7 @@ jobs:
           VERSION=${{ steps.version.outputs.version }}
           echo "🔍 Verifying all module versions are set to $VERSION..."
           
-          MODULES=("java-reporter-core" "java-reporter-junit" "java-reporter-testng" "java-reporter-cucumber" "java-reporter-karate" "testomat-allure-adapter")
+          MODULES=("java-reporter-core" "java-reporter-junit" "java-reporter-testng" "java-reporter-cucumber" "java-reporter-karate" "java-reporter-karate2" "testomat-allure-adapter")
           FAILED_MODULES=()
           
           for module in "${MODULES[@]}"; do
@@ -356,6 +356,8 @@ jobs:
           CUCUMBER_PID=$!
           deploy_framework_module "java-reporter-karate" &
           KARATE_PID=$!
+          deploy_framework_module "java-reporter-karate2" &
+          KARATE2_PID=$!
           deploy_framework_module "testomat-allure-adapter" &
           TAADAPTER_PID=$!
           
@@ -392,6 +394,13 @@ jobs:
           else
             echo "✅ Karate deployed"
           fi
+
+          if ! wait $KARATE2_PID; then
+            FAILED_MODULES+=("karate2")
+            cat /tmp/deploy_logs/java-reporter-karate2.log
+          else
+            echo "✅ Karate 2 deployed"
+          fi
           
           if ! wait $TAADAPTER_PID; then
             FAILED_MODULES+=("taadapter")
@@ -420,7 +429,7 @@ jobs:
           VERSION=${{ steps.version.outputs.version }}
           GROUP_PATH=$(echo "${{ env.GROUP_ID }}" | tr '.' '/')
           
-          modules=("java-reporter-junit" "java-reporter-testng" "java-reporter-cucumber" "java-reporter-karate" "testomat-allure-adapter")
+          modules=("java-reporter-junit" "java-reporter-testng" "java-reporter-cucumber" "java-reporter-karate" "java-reporter-karate2" "testomat-allure-adapter")
           echo "⏳ Waiting for Framework modules availability..."
           
           WAIT_ITERATIONS=$((MAVEN_CENTRAL_WAIT_TIMEOUT / 120 / 3))
@@ -457,7 +466,7 @@ jobs:
         run: |
           set -e
           VERSION=${{ steps.version.outputs.version }}
-          modules=("java-reporter-core" "java-reporter-junit" "java-reporter-testng" "java-reporter-cucumber" "java-reporter-karate" "testomat-allure-adapter")
+          modules=("java-reporter-core" "java-reporter-junit" "java-reporter-testng" "java-reporter-cucumber" "java-reporter-karate" "java-reporter-karate2" "testomat-allure-adapter")
           
           echo "🔍 Verifying deployment..."
           echo "Waiting 5 minutes for Maven Central propagation..."

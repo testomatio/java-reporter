@@ -13,10 +13,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up JDK 17
+      - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
-          java-version: '17'
+          java-version: '21'
           distribution: 'temurin'
 
       - name: Cache Maven dependencies
@@ -32,7 +32,7 @@ jobs:
           echo "This ensures all internal dependencies are available locally before testing"
           
           # Module build order (based on dependencies)
-          MODULES=("java-reporter-core" "java-reporter-junit" "java-reporter-testng" "java-reporter-cucumber" "java-reporter-karate" "testomat-allure-adapter")
+          MODULES=("java-reporter-core" "java-reporter-junit" "java-reporter-testng" "java-reporter-cucumber" "java-reporter-karate" "java-reporter-karate2" "testomat-allure-adapter")
           
           for module in "${MODULES[@]}"; do
             if [ -d "$module" ]; then
@@ -65,7 +65,7 @@ jobs:
         run: |
           echo "🧪 Running tests for all modules..."
           
-          MODULES=("java-reporter-core" "java-reporter-junit" "java-reporter-testng" "java-reporter-cucumber" "java-reporter-karate" "testomat-allure-adapter")
+          MODULES=("java-reporter-core" "java-reporter-junit" "java-reporter-testng" "java-reporter-cucumber" "java-reporter-karate" "java-reporter-karate2" "testomat-allure-adapter")
           
           for module in "${MODULES[@]}"; do
             if [ -d "$module" ]; then
